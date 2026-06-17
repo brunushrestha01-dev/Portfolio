@@ -1,0 +1,1159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Hearthstone Roastery — Brew Calculator</title>
+  <style>
+
+    /* ROOT & RESET */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --white:         #FFFFFF;
+      --off-white:     #FDFAF7;
+      --espresso:      #2C1A11;
+      --espresso-soft: #3D2518;
+      --amber:         #A67C52;
+      --amber-light:   #C49A72;
+      --amber-pale:    #F5EDE3;
+      --border:        #E2D5C8;
+      --muted:         #7A6658;
+      --code-bg:       #F5F0EB;
+      --success:       #2D6A4F;
+      --warning:       #B45309;
+      --serif:         'Georgia', serif;
+      --sans:          'Segoe UI', system-ui, sans-serif;
+      --mono:          'Courier New', monospace;
+    }
+
+    html { font-size: 16px; scroll-behavior: smooth; }
+
+    body {
+      background: var(--off-white);
+      color: var(--espresso);
+      font-family: var(--sans);
+      line-height: 1.75;
+      min-height: 100vh;
+    }
+
+    /* KEYFRAME ANIMATIONS */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(22px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes slideDown {
+      from { opacity: 0; transform: translateY(-14px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to   { opacity: 1; }
+    }
+
+    @keyframes pulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(166,124,82,0.35); }
+      50%       { box-shadow: 0 0 0 8px rgba(166,124,82,0); }
+    }
+
+    @keyframes resultReveal {
+      from { opacity: 0; transform: translateY(10px) scale(0.98); }
+      to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    /*PAGE HEADER*/
+    header.page-header {
+      background: var(--espresso);
+      color: var(--white);
+      padding: 2.2rem 1.5rem;
+      text-align: center;
+      animation: slideDown 0.55s ease-out both;
+      border-bottom: 3px solid var(--amber);
+    }
+
+    header.page-header .eyebrow {
+      font-family: var(--mono);
+      font-size: 0.68rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--amber);
+      margin-bottom: 0.5rem;
+    }
+
+    header.page-header h1 {
+      font-family: var(--serif);
+      font-size: clamp(1.6rem, 4vw, 2.4rem);
+      font-weight: 700;
+      margin-bottom: 0.4rem;
+    }
+
+    header.page-header p {
+      font-size: 0.92rem;
+      color: rgba(255,255,255,0.6);
+      max-width: 460px;
+      margin: 0 auto 1rem;
+    }
+
+    /* Live deployment badge */
+    .deploy-badge {
+      display: inline-block;
+      background: rgba(166,124,82,0.2);
+      border: 1px solid var(--amber);
+      border-radius: 20px;
+      padding: 0.3em 1em;
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      letter-spacing: 0.06em;
+      color: var(--amber-light);
+      text-decoration: none;
+      transition: all 0.3s ease;
+    }
+
+    .deploy-badge:hover {
+      background: var(--amber);
+      color: var(--white);
+      transform: translateY(-2px);
+      box-shadow: 0 4px 14px rgba(166,124,82,0.35);
+    }
+
+    /* PAGE LAYOUT*/
+    .page-wrap {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 2.5rem 1.5rem 5rem;
+    }
+
+    .calculator-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.6rem;
+      animation: fadeUp 0.6s ease-out 0.1s both;
+    }
+
+    @media (max-width: 680px) {
+      .calculator-grid { grid-template-columns: 1fr; }
+    }
+
+    /* 
+       PANEL BASE
+    */
+    .panel {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.5rem 1.6rem;
+      transition: all 0.3s ease;
+    }
+
+    .panel:hover {
+      border-color: var(--amber-light);
+      box-shadow: 0 6px 24px rgba(44,26,17,0.08);
+    }
+
+    .panel-label {
+      font-family: var(--mono);
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--amber);
+      margin-bottom: 0.3rem;
+    }
+
+    .panel-title {
+      font-family: var(--serif);
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--espresso);
+      margin-bottom: 1.2rem;
+      padding-bottom: 0.7rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    /* 
+       FORM CONTROLS
+   */
+    .field-group {
+      margin-bottom: 1.2rem;
+    }
+
+    .field-group label {
+      display: block;
+      font-family: var(--mono);
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--muted);
+      margin-bottom: 0.4rem;
+    }
+
+    .field-group input[type="number"],
+    .field-group select {
+      width: 100%;
+      padding: 0.6rem 0.85rem;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: var(--off-white);
+      font-family: var(--sans);
+      font-size: 0.95rem;
+      color: var(--espresso);
+      outline: none;
+      transition: all 0.3s ease;
+      appearance: none;
+      -webkit-appearance: none;
+    }
+
+    .field-group input[type="number"]:focus,
+    .field-group select:focus {
+      border-color: var(--amber);
+      background: var(--white);
+      box-shadow: 0 0 0 3px rgba(166,124,82,0.12);
+      transform: translateY(-1px);
+    }
+
+    .field-group input[type="number"]:hover,
+    .field-group select:hover {
+      border-color: var(--amber-light);
+    }
+
+    /* Radio roast buttons */
+    .roast-options {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .roast-option {
+      flex: 1;
+      min-width: 70px;
+    }
+
+    .roast-option input[type="radio"] {
+      position: absolute;
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .roast-option label {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.2rem;
+      padding: 0.7rem 0.5rem;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.3s ease;
+      background: var(--off-white);
+      font-family: var(--sans);
+      font-size: 0.82rem;
+      font-weight: 500;
+      color: var(--muted);
+      text-transform: none;
+      letter-spacing: 0;
+    }
+
+    .roast-option label .roast-icon {
+      font-size: 1.3rem;
+      line-height: 1;
+    }
+
+    .roast-option label:hover {
+      border-color: var(--amber);
+      background: var(--amber-pale);
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(166,124,82,0.15);
+    }
+
+    .roast-option input[type="radio"]:checked + label {
+      border-color: var(--amber);
+      background: var(--amber);
+      color: var(--white);
+      box-shadow: 0 4px 14px rgba(166,124,82,0.3);
+    }
+
+    /* Slider */
+    .slider-wrap {
+      margin-bottom: 1.2rem;
+    }
+
+    .slider-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 0.4rem;
+    }
+
+    .slider-header label {
+      font-family: var(--mono);
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--muted);
+    }
+
+    .slider-value-display {
+      font-family: var(--mono);
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--amber);
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 5px;
+      background: var(--border);
+      border-radius: 10px;
+      outline: none;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    input[type="range"]:hover { background: var(--amber-light); }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      background: var(--amber);
+      border-radius: 50%;
+      cursor: pointer;
+      border: 2px solid var(--white);
+      box-shadow: 0 1px 6px rgba(166,124,82,0.4);
+      transition: all 0.3s ease;
+    }
+
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.3);
+      box-shadow: 0 2px 12px rgba(166,124,82,0.5);
+    }
+
+    .slider-hints {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--mono);
+      font-size: 0.66rem;
+      color: var(--border);
+      margin-top: 0.3rem;
+    }
+
+    /* Cost input prefix */
+    .input-prefix-wrap {
+      position: relative;
+    }
+
+    .input-prefix {
+      position: absolute;
+      left: 0.75rem;
+      top: 50%;
+      transform: translateY(-50%);
+      font-family: var(--mono);
+      font-size: 0.85rem;
+      color: var(--amber);
+      pointer-events: none;
+      font-weight: 600;
+    }
+
+    .input-prefix-wrap input {
+      padding-left: 2rem !important;
+    }
+
+    /* Calculate button */
+    .btn-calculate {
+      width: 100%;
+      background: var(--espresso);
+      color: var(--white);
+      border: none;
+      border-radius: 7px;
+      padding: 0.8rem 1.5rem;
+      font-family: var(--sans);
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      letter-spacing: 0.03em;
+      margin-top: 0.5rem;
+      animation: pulse 2.5s ease-in-out infinite;
+    }
+
+    .btn-calculate:hover {
+      background: var(--amber);
+      transform: translateY(-3px) scale(1.02);
+      box-shadow: 0 8px 24px rgba(166,124,82,0.35);
+      animation: none;
+    }
+
+    .btn-calculate:active { transform: scale(0.98); }
+
+    /* Reset button */
+    .btn-reset {
+      width: 100%;
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 0.55rem 1rem;
+      font-family: var(--sans);
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      margin-top: 0.6rem;
+    }
+
+    .btn-reset:hover {
+      border-color: var(--amber);
+      color: var(--amber);
+      transform: translateY(-1px);
+    }
+
+    /* 
+       RESULTS PANEL
+    */
+    .results-panel {
+      grid-column: 1 / -1;
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.5rem 1.6rem;
+      transition: all 0.3s ease;
+      min-height: 160px;
+    }
+
+    .results-panel.has-results {
+      border-color: var(--amber);
+      box-shadow: 0 6px 28px rgba(166,124,82,0.12);
+    }
+
+    .results-empty {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      padding: 2rem 0;
+      color: var(--border);
+      font-family: var(--mono);
+      font-size: 0.82rem;
+      letter-spacing: 0.05em;
+      text-align: center;
+    }
+
+    .results-empty .empty-icon { font-size: 2.5rem; opacity: 0.4; }
+
+    /* Metric cards inside results */
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1.4rem;
+      animation: resultReveal 0.4s ease-out both;
+    }
+
+    .metric-card {
+      background: var(--off-white);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1rem 1.1rem;
+      text-align: center;
+      transition: all 0.3s ease;
+    }
+
+    .metric-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--amber-light);
+      box-shadow: 0 5px 16px rgba(166,124,82,0.1);
+    }
+
+    .metric-card .metric-value {
+      font-family: var(--serif);
+      font-size: 1.7rem;
+      font-weight: 700;
+      color: var(--amber);
+      line-height: 1.1;
+      display: block;
+      margin-bottom: 0.2rem;
+    }
+
+    .metric-card .metric-unit {
+      font-family: var(--mono);
+      font-size: 0.68rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .metric-card .metric-label {
+      font-size: 0.8rem;
+      color: var(--espresso);
+      font-weight: 500;
+      margin-top: 0.3rem;
+    }
+
+    /* Recommendation banner */
+    .recommendation-box {
+      border-radius: 7px;
+      padding: 1rem 1.2rem;
+      font-size: 0.9rem;
+      line-height: 1.65;
+      transition: all 0.3s ease;
+      animation: resultReveal 0.4s ease-out 0.1s both;
+    }
+
+    .recommendation-box.light-rec {
+      background: #FEF9EC;
+      border-left: 4px solid #D4A017;
+      color: var(--espresso);
+    }
+
+    .recommendation-box.medium-rec {
+      background: var(--amber-pale);
+      border-left: 4px solid var(--amber);
+      color: var(--espresso);
+    }
+
+    .recommendation-box.dark-rec {
+      background: #F0EBE8;
+      border-left: 4px solid var(--espresso);
+      color: var(--espresso);
+    }
+
+    .rec-label {
+      font-family: var(--mono);
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      font-weight: 700;
+      display: block;
+      margin-bottom: 0.35rem;
+    }
+
+    .rec-label.light-label  { color: #B07D0A; }
+    .rec-label.medium-label { color: var(--amber); }
+    .rec-label.dark-label   { color: var(--espresso); }
+
+    /* Live status ticker */
+    .status-ticker {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-top: 1.1rem;
+      padding-top: 0.9rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--border);
+      flex-shrink: 0;
+      transition: background 0.3s ease;
+    }
+
+    .status-dot.active { background: var(--success); animation: pulse 1.8s ease-in-out infinite; }
+    .status-dot.warning { background: var(--warning); }
+
+    #statusMessage {
+      transition: color 0.3s ease;
+    }
+
+    /* REFERENCE PANEL */
+    .reference-panel {
+      margin-top: 1.6rem;
+      animation: fadeUp 0.6s ease-out 0.2s both;
+    }
+
+    .ref-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+      background: var(--white);
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    .ref-table caption {
+      font-family: var(--mono);
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--muted);
+      padding: 0.6rem 1rem;
+      text-align: left;
+      background: var(--off-white);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .ref-table thead {
+      background: var(--espresso);
+      color: var(--white);
+    }
+
+    .ref-table thead th {
+      padding: 0.6rem 1rem;
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      font-weight: 500;
+      text-align: left;
+    }
+
+    .ref-table tbody tr {
+      border-bottom: 1px solid var(--border);
+      transition: all 0.3s ease;
+    }
+
+    .ref-table tbody tr:last-child { border-bottom: none; }
+    .ref-table tbody tr:hover { background: var(--amber-pale); }
+
+    .ref-table tbody td {
+      padding: 0.6rem 1rem;
+      color: var(--espresso);
+    }
+
+    /* 
+       FOOTER
+  */
+    footer.page-footer {
+      background: var(--espresso);
+      color: rgba(255,255,255,0.45);
+      text-align: center;
+      padding: 1.3rem;
+      font-family: var(--mono);
+      font-size: 0.68rem;
+      letter-spacing: 0.06em;
+      margin-top: 3rem;
+    }
+
+    footer.page-footer span { color: var(--amber-light); }
+
+  </style>
+</head>
+<body>
+
+  <!-- 
+       HEADER + LIVE LINK PLACEHOLDER
+  -->
+  <header class="page-header">
+    <p class="eyebrow">CET138 · Section 5 · JavaScript</p>
+    <h1>Barista Brew Calculator</h1>
+    <p>Client-side brew and cost estimation powered by real-time DOM manipulation.</p>
+    </a>
+  </header>
+
+  <!-- 
+       MAIN CALCULATOR
+  s-->
+  <main class="page-wrap">
+
+    <div class="calculator-grid">
+
+      <!-- ── LEFT PANEL: Inputs ── -->
+      <div class="panel">
+        <p class="panel-label">Step 1 · Bean Profile</p>
+        <h2 class="panel-title">Bean & Roast Parameters</h2>
+
+        <!-- Green bean weight -->
+        <div class="field-group">
+          <label for="greenWeight">Green Coffee Bean Weight</label>
+          <div class="input-prefix-wrap">
+            <span class="input-prefix">g</span>
+            <input
+              type="number"
+              id="greenWeight"
+              placeholder="e.g. 500"
+              min="10"
+              max="5000"
+              step="10"
+            />
+          </div>
+        </div>
+
+        <!-- Roast level radio buttons -->
+        <div class="field-group">
+          <label style="display:block;margin-bottom:0.5rem;">Target Roast Level</label>
+          <div class="roast-options">
+            <div class="roast-option">
+              <input type="radio" name="roastLevel" id="roastLight" value="light"/>
+              <label for="roastLight">
+                <span class="roast-icon">☀️</span>
+                Light
+              </label>
+            </div>
+            <div class="roast-option">
+              <input type="radio" name="roastLevel" id="roastMedium" value="medium" checked/>
+              <label for="roastMedium">
+                <span class="roast-icon">🌤️</span>
+                Medium
+              </label>
+            </div>
+            <div class="roast-option">
+              <input type="radio" name="roastLevel" id="roastDark" value="dark"/>
+              <label for="roastDark">
+                <span class="roast-icon">🌑</span>
+                Dark
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- Brew method -->
+        <div class="field-group">
+          <label for="brewMethod">Brew Method</label>
+          <select id="brewMethod">
+            <optgroup label="Filter / Infusion">
+              <option value="v60">V60 Pour-Over</option>
+              <option value="aeropress">AeroPress</option>
+              <option value="batch">Batch Brewer</option>
+            </optgroup>
+            <optgroup label="Pressure">
+              <option value="espresso">Espresso</option>
+              <option value="moka">Moka Pot</option>
+            </optgroup>
+            <optgroup label="Immersion">
+              <option value="frenchpress">French Press</option>
+              <option value="coldbrew">Cold Brew</option>
+            </optgroup>
+          </select>
+        </div>
+
+      </div>
+
+      <!-- ── RIGHT PANEL: Ratios & Cost ── -->
+      <div class="panel">
+        <p class="panel-label">Step 2 · Brew Profile</p>
+        <h2 class="panel-title">Yield Ratio & Cost Inputs</h2>
+
+        <!-- Yield ratio slider -->
+        <div class="slider-wrap">
+          <div class="slider-header">
+            <label for="yieldRatio">Brew Ratio (Coffee : Water)</label>
+            <span class="slider-value-display">1 : <span id="ratioDisplay">15</span></span>
+          </div>
+          <input
+            type="range"
+            id="yieldRatio"
+            min="12"
+            max="18"
+            value="15"
+            step="1"
+          />
+          <div class="slider-hints">
+            <span>1:12 (Strong)</span>
+            <span>1:18 (Light)</span>
+          </div>
+        </div>
+
+        <!-- Servings -->
+        <div class="field-group">
+          <label for="servings">Number of Servings</label>
+          <input
+            type="number"
+            id="servings"
+            placeholder="e.g. 4"
+            min="1"
+            max="100"
+            step="1"
+            value="4"
+          />
+        </div>
+
+        <!-- Wholesale cost per kg -->
+        <div class="field-group">
+          <label for="costPerKg">Wholesale Cost per kg (green)</label>
+          <div class="input-prefix-wrap">
+            <span class="input-prefix">£</span>
+            <input
+              type="number"
+              id="costPerKg"
+              placeholder="e.g. 12.50"
+              min="0"
+              step="0.50"
+              value="12.50"
+            />
+          </div>
+        </div>
+
+        <!-- Retail price per cup -->
+        <div class="field-group">
+          <label for="retailPrice">Retail Price per Cup</label>
+          <div class="input-prefix-wrap">
+            <span class="input-prefix">£</span>
+            <input
+              type="number"
+              id="retailPrice"
+              placeholder="e.g. 3.50"
+              min="0"
+              step="0.10"
+              value="3.50"
+            />
+          </div>
+        </div>
+
+        <button class="btn-calculate" id="calculateBtn">
+          Calculate Brew Profile →
+        </button>
+        <button class="btn-reset" id="resetBtn">
+          ↺ Reset All Fields
+        </button>
+
+      </div>
+
+      <!-- ── RESULTS PANEL (full width) ── -->
+      <div class="results-panel" id="resultsPanel">
+        <div class="results-empty" id="emptyState">
+          <span class="empty-icon">☕</span>
+          <span>Enter your parameters above and press Calculate</span>
+        </div>
+        <!-- Results injected here by JavaScript -->
+        <div id="resultsContent" style="display:none;"></div>
+
+        <div class="status-ticker">
+          <div class="status-dot" id="statusDot"></div>
+          <span id="statusMessage">Awaiting input…</span>
+        </div>
+      </div>
+
+    </div><!-- /.calculator-grid -->
+
+    <!-- Reference table -->
+    <div class="reference-panel">
+      <table class="ref-table">
+        <caption>Roast Loss Reference — moisture loss coefficients used in calculations</caption>
+        <thead>
+          <tr>
+            <th scope="col">Roast Level</th>
+            <th scope="col">Moisture Loss</th>
+            <th scope="col">Roasted Yield</th>
+            <th scope="col">Typical Profile</th>
+            <th scope="col">Recommended Ratio</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>☀️ Light</td>
+            <td>12 – 15%</td>
+            <td>~85 – 88%</td>
+            <td>Floral, bright, high acidity</td>
+            <td>1:15 – 1:17</td>
+          </tr>
+          <tr>
+            <td>🌤️ Medium</td>
+            <td>15 – 18%</td>
+            <td>~82 – 85%</td>
+            <td>Balanced, caramel, moderate body</td>
+            <td>1:15 – 1:16</td>
+          </tr>
+          <tr>
+            <td>🌑 Dark</td>
+            <td>18 – 22%</td>
+            <td>~78 – 82%</td>
+            <td>Smoky, bold, low acidity</td>
+            <td>1:13 – 1:15</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+  </main>
+
+  <footer class="page-footer">
+    Hearthstone Roastery · Brew Calculator &nbsp;|&nbsp;
+    CET138 ePortfolio · <span>Section 5 · JavaScript</span>
+  </footer>
+
+  <!-- ══════════════════════════════════════
+       JAVASCRIPT — ES6+ DOM MANIPULATION
+  ══════════════════════════════════════ -->
+  <script>
+
+    /* ─────────────────────────────────────
+       CONSTANTS & DOM NODE SELECTION
+    ───────────────────────────────────── */
+
+    // Input nodes — selected once at the top for efficiency
+    const greenWeightInput = document.getElementById('greenWeight');
+    const yieldRatioSlider = document.getElementById('yieldRatio');
+    const ratioDisplay     = document.getElementById('ratioDisplay');
+    const servingsInput    = document.getElementById('servings');
+    const costPerKgInput   = document.getElementById('costPerKg');
+    const retailPriceInput = document.getElementById('retailPrice');
+    const brewMethodSelect = document.getElementById('brewMethod');
+
+    // Button nodes
+    const calculateBtn = document.getElementById('calculateBtn');
+    const resetBtn     = document.getElementById('resetBtn');
+
+    // Output / state nodes
+    const resultsPanel   = document.getElementById('resultsPanel');
+    const resultsContent = document.getElementById('resultsContent');
+    const emptyState     = document.getElementById('emptyState');
+    const statusDot      = document.getElementById('statusDot');
+    const statusMessage  = document.getElementById('statusMessage');
+
+    /* ─────────────────────────────────────
+       ROAST CONFIGURATION DATA
+       Moisture loss per roast level as
+       a decimal coefficient (e.g. 0.14 = 14%)
+    ───────────────────────────────────── */
+    const ROAST_CONFIG = {
+      light:  { loss: 0.14, label: 'Light Roast', icon: '☀️' },
+      medium: { loss: 0.17, label: 'Medium Roast', icon: '🌤️' },
+      dark:   { loss: 0.20, label: 'Dark Roast',   icon: '🌑' }
+    };
+
+    /* ─────────────────────────────────────
+       BREW METHOD DISPLAY NAMES
+    ───────────────────────────────────── */
+    const BREW_LABELS = {
+      v60:        'V60 Pour-Over',
+      aeropress:  'AeroPress',
+      batch:      'Batch Brewer',
+      espresso:   'Espresso',
+      moka:       'Moka Pot',
+      frenchpress:'French Press',
+      coldbrew:   'Cold Brew'
+    };
+
+    /* ─────────────────────────────────────
+       BREWING RECOMMENDATIONS
+       Dynamic text keyed to roast level
+    ───────────────────────────────────── */
+    const RECOMMENDATIONS = {
+      light: {
+        cssClass: 'light-rec',
+        labelClass: 'light-label',
+        title: '☀️ Light Roast Brewing Notes',
+        text: `Light roasts retain the most moisture and origin character. 
+               Grind finer than you think you need — the dense bean structure 
+               requires more surface area to extract cleanly. A water temperature 
+               of 92–96°C will draw out the floral and bright citrus notes without 
+               introducing bitterness. For pour-over, use a slow spiral pour and 
+               extend your drawdown time. Expect a delicate, tea-like cup with 
+               a long, clean finish.`
+      },
+      medium: {
+        cssClass: 'medium-rec',
+        labelClass: 'medium-label',
+        title: '🌤️ Medium Roast Brewing Notes',
+        text: `Medium roasts offer the best balance between origin character and 
+               roast-developed sweetness. Aim for 90–94°C brew water to bring out 
+               the caramel and stone fruit notes without over-extracting the body. 
+               This profile works exceptionally well as both a filter and a 
+               milk-based espresso base. A 1:15 ratio is a reliable starting point 
+               — adjust to taste by moving one unit either direction.`
+      },
+      dark: {
+        cssClass: 'dark-rec',
+        labelClass: 'dark-label',
+        title: '🌑 Dark Roast Brewing Notes',
+        text: `Dark roasts have lower density due to extended heat exposure — 
+               grind slightly coarser to avoid over-extraction and harsh bitterness. 
+               Brew at 88–91°C to preserve the smoky sweetness and prevent the 
+               roasted compounds from turning astringent. French Press or Moka Pot 
+               suits this profile well; the heavier body holds up under immersion 
+               and pressure. A tighter 1:13–1:14 ratio will reward you 
+               with a bold, full-bodied cup.`
+      }
+    };
+
+    /* ─────────────────────────────────────
+       EVENT LISTENER: Ratio Slider
+       Updates the live display next to
+       the slider label on every movement
+    ───────────────────────────────────── */
+    yieldRatioSlider.addEventListener('input', function() {
+      ratioDisplay.textContent = this.value;
+    });
+
+    /* ─────────────────────────────────────
+       EVENT LISTENER: Calculate Button
+       Primary trigger — reads all inputs,
+       runs calculations, builds and injects
+       results HTML into the DOM
+    ───────────────────────────────────── */
+    calculateBtn.addEventListener('click', function() {
+
+      // ── 1. READ & VALIDATE INPUTS ──────
+      const greenWeight = parseFloat(greenWeightInput.value);
+      const ratio       = parseInt(yieldRatioSlider.value, 10);
+      const servings    = parseInt(servingsInput.value, 10) || 1;
+      const costPerKg   = parseFloat(costPerKgInput.value) || 0;
+      const retailPrice = parseFloat(retailPriceInput.value) || 0;
+      const brewMethod  = brewMethodSelect.value;
+
+      // Get the selected roast level from the radio group
+      const roastRadio  = document.querySelector('input[name="roastLevel"]:checked');
+      const roastLevel  = roastRadio ? roastRadio.value : 'medium';
+      const roastData   = ROAST_CONFIG[roastLevel];
+
+      // Guard: refuse to calculate if the primary input is missing or nonsensical
+      if (!greenWeight || greenWeight < 10) {
+        setStatus('warning', '⚠ Please enter a valid green bean weight (minimum 10g)');
+        statusDot.className = 'status-dot warning';
+        return;
+      }
+
+      // ── 2. CORE CALCULATIONS ───────────
+
+      // Roasted weight after moisture loss
+      const roastedWeight = greenWeight * (1 - roastData.loss);
+
+      // Total water volume for all servings
+      // Each serving uses (roastedWeight / servings) grams of coffee
+      const coffeePerServing = roastedWeight / servings;
+      const waterPerServing  = coffeePerServing * ratio;
+      const totalWater       = waterPerServing * servings;
+
+      // Cost calculations
+      // Green bean cost = (weight in grams / 1000) * cost per kg
+      const beanCost        = (greenWeight / 1000) * costPerKg;
+      const costPerCup      = servings > 0 ? beanCost / servings : 0;
+      const totalRevenue    = retailPrice * servings;
+      const grossProfit     = totalRevenue - beanCost;
+      const profitMargin    = totalRevenue > 0
+        ? ((grossProfit / totalRevenue) * 100)
+        : 0;
+
+      // Roast loss in grams
+      const roastLoss       = greenWeight - roastedWeight;
+
+      // ── 3. BUILD RESULTS HTML ──────────
+      const rec = RECOMMENDATIONS[roastLevel];
+
+      const resultsHTML = `
+        <div style="margin-bottom:1rem;">
+          <p class="panel-label">Calculation Output</p>
+          <h2 class="panel-title" style="font-family:var(--serif);font-size:1.1rem;font-weight:700;color:var(--espresso);margin-bottom:1.2rem;padding-bottom:0.6rem;border-bottom:1px solid var(--border);">
+            ${roastData.icon} ${roastData.label} · ${BREW_LABELS[brewMethod]} · ${servings} serving${servings !== 1 ? 's' : ''}
+          </h2>
+        </div>
+
+        <div class="metrics-grid">
+          <div class="metric-card">
+            <span class="metric-value">${roastedWeight.toFixed(1)}</span>
+            <span class="metric-unit">grams</span>
+            <p class="metric-label">Roasted Bean Weight</p>
+          </div>
+          <div class="metric-card">
+            <span class="metric-value">${roastLoss.toFixed(1)}</span>
+            <span class="metric-unit">grams lost</span>
+            <p class="metric-label">Moisture Roast Loss</p>
+          </div>
+          <div class="metric-card">
+            <span class="metric-value">${totalWater.toFixed(0)}</span>
+            <span class="metric-unit">ml total</span>
+            <p class="metric-label">Total Water Volume</p>
+          </div>
+          <div class="metric-card">
+            <span class="metric-value">${coffeePerServing.toFixed(1)}</span>
+            <span class="metric-unit">g / cup</span>
+            <p class="metric-label">Coffee per Serving</p>
+          </div>
+          <div class="metric-card">
+            <span class="metric-value">£${costPerCup.toFixed(3)}</span>
+            <span class="metric-unit">per cup</span>
+            <p class="metric-label">Bean Cost per Serve</p>
+          </div>
+          <div class="metric-card">
+            <span class="metric-value" style="color:${grossProfit >= 0 ? 'var(--success)' : 'var(--badge-out)'};">
+              £${grossProfit.toFixed(2)}
+            </span>
+            <span class="metric-unit">${profitMargin.toFixed(1)}% margin</span>
+            <p class="metric-label">Gross Profit</p>
+          </div>
+        </div>
+
+        <div class="recommendation-box ${rec.cssClass}">
+          <span class="rec-label ${rec.labelClass}">${rec.title}</span>
+          ${rec.text}
+        </div>
+      `;
+
+      // ── 4. INJECT INTO DOM ─────────────
+      resultsContent.innerHTML = resultsHTML;
+
+      // Hide empty state, reveal results
+      emptyState.style.display   = 'none';
+      resultsContent.style.display = 'block';
+      resultsPanel.classList.add('has-results');
+
+      // Update status ticker
+      setStatus('active', `✓ Calculated for ${greenWeight}g green beans · ratio 1:${ratio} · ${roastData.label}`);
+      statusDot.className = 'status-dot active';
+
+      // Scroll results into view smoothly
+      resultsPanel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    });
+
+    /* ─────────────────────────────────────
+       EVENT LISTENER: Reset Button
+       Clears all inputs and resets the
+       results panel to its empty state
+    ───────────────────────────────────── */
+    resetBtn.addEventListener('click', function() {
+      // Reset all form fields to their default values
+      greenWeightInput.value = '';
+      yieldRatioSlider.value = '15';
+      ratioDisplay.textContent = '15';
+      servingsInput.value    = '4';
+      costPerKgInput.value   = '12.50';
+      retailPriceInput.value = '3.50';
+      brewMethodSelect.value = 'v60';
+
+      // Restore medium roast as default radio
+      document.getElementById('roastMedium').checked = true;
+
+      // Reset results panel to empty state
+      resultsContent.innerHTML  = '';
+      resultsContent.style.display = 'none';
+      emptyState.style.display  = 'flex';
+      resultsPanel.classList.remove('has-results');
+
+      // Reset status
+      setStatus('idle', 'Awaiting input…');
+      statusDot.className = 'status-dot';
+    });
+
+    /* ─────────────────────────────────────
+       LIVE RATIO UPDATE — Event listener
+       on the slider fires on every single
+       thumb movement via the 'input' event
+    ───────────────────────────────────── */
+    yieldRatioSlider.addEventListener('input', function() {
+      ratioDisplay.textContent = this.value;
+    });
+
+    /* ─────────────────────────────────────
+       HELPER: setStatus
+       Updates the status ticker message
+       and text color using textContent
+       (safe — no HTML parsing needed)
+    ───────────────────────────────────── */
+    function setStatus(state, message) {
+      statusMessage.textContent = message;
+
+      const colorMap = {
+        active:  'var(--success)',
+        warning: 'var(--warning)',
+        idle:    'var(--muted)'
+      };
+
+      statusMessage.style.color = colorMap[state] || 'var(--muted)';
+    }
+
+  </script>
+
+</body>
+</html>

@@ -1,0 +1,1450 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Hearthstone Roastery — Full Stack Architecture Explorer</title>
+  <style>
+
+    /*ROOT & RESET */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --white:         #FFFFFF;
+      --off-white:     #FDFAF7;
+      --espresso:      #2C1A11;
+      --espresso-soft: #3D2518;
+      --espresso-mid:  #4A2E1A;
+      --amber:         #A67C52;
+      --amber-light:   #C49A72;
+      --amber-pale:    #F5EDE3;
+      --border:        #E2D5C8;
+      --muted:         #7A6658;
+      --code-bg:       #F5F0EB;
+      --success:       #2D6A4F;
+      --serif:         'Georgia', serif;
+      --sans:          'Segoe UI', system-ui, sans-serif;
+      --mono:          'Courier New', monospace;
+    }
+
+    html { font-size: 16px; scroll-behavior: smooth; }
+
+    body {
+      background: var(--off-white);
+      color: var(--espresso);
+      font-family: var(--sans);
+      line-height: 1.75;
+      min-height: 100vh;
+    }
+
+    /* KEYFRAME ANIMATIONS */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes slideDown {
+      from { opacity: 0; transform: translateY(-16px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to   { opacity: 1; }
+    }
+
+    @keyframes panelReveal {
+      from { opacity: 0; transform: translateY(12px) scale(0.99); }
+      to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @keyframes flowPulse {
+      0%   { opacity: 0.3; transform: scaleX(0.95); }
+      50%  { opacity: 1;   transform: scaleX(1); }
+      100% { opacity: 0.3; transform: scaleX(0.95); }
+    }
+
+    @keyframes dotPing {
+      0%   { transform: scale(1);   opacity: 1; }
+      70%  { transform: scale(2.2); opacity: 0; }
+      100% { transform: scale(2.2); opacity: 0; }
+    }
+
+    /*PAGE HEADER */
+    header.page-header {
+      background: var(--espresso);
+      color: var(--white);
+      padding: 2.2rem 1.5rem 2rem;
+      text-align: center;
+      animation: slideDown 0.55s ease-out both;
+      border-bottom: 3px solid var(--amber);
+    }
+
+    .header-eyebrow {
+      font-family: var(--mono);
+      font-size: 0.68rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--amber);
+      margin-bottom: 0.5rem;
+    }
+
+    header.page-header h1 {
+      font-family: var(--serif);
+      font-size: clamp(1.5rem, 4vw, 2.3rem);
+      font-weight: 700;
+      margin-bottom: 0.4rem;
+    }
+
+    header.page-header p {
+      font-size: 0.9rem;
+      color: rgba(255,255,255,0.6);
+      max-width: 480px;
+      margin: 0 auto 1rem;
+    }
+
+    .deploy-badge {
+      display: inline-block;
+      background: rgba(166,124,82,0.2);
+      border: 1px solid var(--amber);
+      border-radius: 20px;
+      padding: 0.3em 1em;
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      letter-spacing: 0.06em;
+      color: var(--amber-light);
+      text-decoration: none;
+      transition: all 0.3s ease;
+    }
+
+    .deploy-badge:hover {
+      background: var(--amber);
+      color: var(--white);
+      transform: translateY(-2px);
+      box-shadow: 0 4px 14px rgba(166,124,82,0.35);
+    }
+
+    /*PAGE WRAP*/
+    .page-wrap {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 2.5rem 1.5rem 5rem;
+    }
+
+    /*SCENARIO STRIP*/
+    .scenario-strip {
+      background: var(--espresso);
+      border-radius: 10px;
+      padding: 1.2rem 1.6rem;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 2rem;
+      animation: fadeUp 0.5s ease-out 0.05s both;
+    }
+
+    .scenario-icon {
+      font-size: 2rem;
+      flex-shrink: 0;
+    }
+
+    .scenario-text {
+      flex: 1;
+    }
+
+    .scenario-text .label {
+      font-family: var(--mono);
+      font-size: 0.66rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--amber);
+      margin-bottom: 0.2rem;
+    }
+
+    .scenario-text p {
+      font-size: 0.9rem;
+      color: rgba(255,255,255,0.85);
+      line-height: 1.55;
+      margin: 0;
+    }
+
+    /*FLOW DIAGRAM */
+    .flow-diagram {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0;
+      margin-bottom: 2rem;
+      flex-wrap: wrap;
+      animation: fadeUp 0.55s ease-out 0.1s both;
+    }
+
+    .flow-node {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.9rem 1.1rem;
+      border-radius: 8px;
+      border: 2px solid var(--border);
+      background: var(--white);
+      cursor: pointer;
+      transition: all 0.3s ease;
+      min-width: 130px;
+      text-align: center;
+      position: relative;
+    }
+
+    .flow-node:hover {
+      transform: scale(1.02) translateY(-3px);
+      box-shadow: 0 8px 24px rgba(44,26,17,0.12);
+      border-color: var(--amber-light);
+      z-index: 2;
+    }
+
+    .flow-node.active {
+      background: var(--espresso);
+      border-color: var(--amber);
+      box-shadow: 0 8px 28px rgba(44,26,17,0.25);
+      transform: scale(1.03) translateY(-4px);
+    }
+
+    .flow-node .node-icon {
+      font-size: 1.6rem;
+      line-height: 1;
+    }
+
+    .flow-node .node-name {
+      font-family: var(--mono);
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      font-weight: 600;
+      transition: color 0.3s ease;
+    }
+
+    .flow-node.active .node-name { color: var(--amber); }
+
+    .flow-node .node-label {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--espresso);
+      transition: color 0.3s ease;
+    }
+
+    .flow-node.active .node-label { color: var(--white); }
+
+    /* Active indicator dot */
+    .node-ping {
+      position: absolute;
+      top: -5px;
+      right: -5px;
+      width: 12px;
+      height: 12px;
+      background: var(--amber);
+      border-radius: 50%;
+      border: 2px solid var(--white);
+      display: none;
+    }
+
+    .node-ping::after {
+      content: '';
+      position: absolute;
+      inset: -2px;
+      border-radius: 50%;
+      background: var(--amber);
+      animation: dotPing 1.4s ease-out infinite;
+    }
+
+    .flow-node.active .node-ping { display: block; }
+
+    /* Arrows between nodes */
+    .flow-arrow {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.15rem;
+      padding: 0 0.3rem;
+      flex-shrink: 0;
+    }
+
+    .arrow-line {
+      width: 50px;
+      height: 3px;
+      background: var(--border);
+      border-radius: 2px;
+      position: relative;
+      transition: background 0.3s ease;
+      overflow: hidden;
+    }
+
+    .arrow-line::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, transparent, var(--amber), transparent);
+      transform: translateX(-100%);
+      transition: transform 0s;
+    }
+
+    .arrow-line.active-flow::after {
+      transform: translateX(100%);
+      transition: transform 0.7s ease;
+    }
+
+    .arrow-tip {
+      font-size: 0.75rem;
+      color: var(--border);
+      transition: color 0.3s ease;
+    }
+
+    .arrow-label {
+      font-family: var(--mono);
+      font-size: 0.6rem;
+      color: var(--border);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      transition: color 0.3s ease;
+      white-space: nowrap;
+    }
+
+    .flow-arrow.active-arrow .arrow-line { background: var(--amber); }
+    .flow-arrow.active-arrow .arrow-tip  { color: var(--amber); }
+    .flow-arrow.active-arrow .arrow-label { color: var(--amber-light); }
+
+    /* TAB STRIP */
+    .tab-strip {
+      display: flex;
+      gap: 0.5rem;
+      margin-bottom: 0;
+      animation: fadeUp 0.55s ease-out 0.15s both;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      flex: 1;
+      min-width: 160px;
+      padding: 0.85rem 1rem;
+      background: var(--white);
+      border: 2px solid var(--border);
+      border-bottom: none;
+      border-radius: 8px 8px 0 0;
+      cursor: pointer;
+      font-family: var(--sans);
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--muted);
+      transition: all 0.3s ease;
+      text-align: left;
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .tab-btn .tab-num {
+      font-family: var(--mono);
+      font-size: 0.68rem;
+      background: var(--border);
+      color: var(--muted);
+      border-radius: 3px;
+      padding: 0.1em 0.45em;
+      transition: all 0.3s ease;
+      flex-shrink: 0;
+    }
+
+    .tab-btn .tab-icon {
+      font-size: 1.1rem;
+      flex-shrink: 0;
+    }
+
+    .tab-btn:hover {
+      background: var(--amber-pale);
+      border-color: var(--amber-light);
+      color: var(--espresso);
+      transform: scale(1.02) translateY(-2px);
+      box-shadow: 0 4px 14px rgba(166,124,82,0.15);
+    }
+
+    .tab-btn.active {
+      background: var(--espresso);
+      border-color: var(--espresso);
+      color: var(--white);
+      transform: scale(1.02) translateY(-2px);
+      box-shadow: 0 6px 20px rgba(44,26,17,0.2);
+    }
+
+    .tab-btn.active .tab-num {
+      background: var(--amber);
+      color: var(--white);
+    }
+
+    /* CONTENT PANEL */
+    .content-panel {
+      background: var(--white);
+      border: 2px solid var(--espresso);
+      border-radius: 0 8px 8px 8px;
+      padding: 2rem;
+      animation: fadeUp 0.6s ease-out 0.2s both;
+      min-height: 420px;
+    }
+
+    .panel-inner {
+      display: none;
+      animation: panelReveal 0.35s ease-out both;
+    }
+
+    .panel-inner.active { display: block; }
+
+    /* Panel layout: two columns */
+    .panel-cols {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.8rem;
+      margin-top: 1.2rem;
+    }
+
+    @media (max-width: 680px) {
+      .panel-cols { grid-template-columns: 1fr; }
+      .tab-btn { min-width: 100%; border-radius: 6px; border-bottom: 2px solid var(--border); }
+      .tab-btn.active { border-bottom-color: var(--espresso); }
+      .content-panel { border-radius: 8px; }
+    }
+
+    /* Panel header */
+    .panel-header {
+      display: flex;
+      align-items: flex-start;
+      gap: 1rem;
+      padding-bottom: 1.2rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .panel-header-icon {
+      font-size: 2.2rem;
+      flex-shrink: 0;
+      line-height: 1;
+    }
+
+    .panel-eyebrow {
+      font-family: var(--mono);
+      font-size: 0.66rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--amber);
+      margin-bottom: 0.25rem;
+    }
+
+    .panel-title {
+      font-family: var(--serif);
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: var(--espresso);
+      margin-bottom: 0.2rem;
+    }
+
+    .panel-subtitle {
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+
+    /* Description column */
+    .desc-column h3 {
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--amber);
+      margin-bottom: 0.7rem;
+    }
+
+    .desc-column p {
+      font-size: 0.9rem;
+      color: var(--espresso);
+      line-height: 1.7;
+      margin-bottom: 0.9rem;
+    }
+
+    .tech-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem;
+      margin-top: 0.8rem;
+    }
+
+    .tech-tag {
+      font-family: var(--mono);
+      font-size: 0.68rem;
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 0.2em 0.6em;
+      color: var(--muted);
+    }
+
+    .tech-tag.highlight {
+      background: var(--amber-pale);
+      border-color: var(--amber-light);
+      color: var(--amber);
+    }
+
+    /* Flow column */
+    .flow-column h3 {
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--amber);
+      margin-bottom: 0.7rem;
+    }
+
+    .flow-steps {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+    }
+
+    .flow-step {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.8rem;
+      padding: 0.75rem 0.9rem;
+      border: 1px solid var(--border);
+      border-bottom: none;
+      background: var(--white);
+      transition: all 0.3s ease;
+      position: relative;
+    }
+
+    .flow-step:first-child { border-radius: 6px 6px 0 0; }
+    .flow-step:last-child  {
+      border-bottom: 1px solid var(--border);
+      border-radius: 0 0 6px 6px;
+    }
+
+    .flow-step:hover { background: var(--amber-pale); }
+
+    .flow-step.highlighted {
+      background: var(--espresso);
+      border-color: var(--espresso);
+    }
+
+    .flow-step.highlighted .step-label,
+    .flow-step.highlighted .step-text { color: var(--white); }
+
+    .flow-step.highlighted .step-num {
+      background: var(--amber);
+      color: var(--white);
+    }
+
+    .step-num {
+      flex-shrink: 0;
+      width: 22px;
+      height: 22px;
+      background: var(--amber-pale);
+      border: 1px solid var(--amber-light);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--mono);
+      font-size: 0.68rem;
+      color: var(--amber);
+      font-weight: 700;
+      margin-top: 0.05rem;
+      transition: all 0.3s ease;
+    }
+
+    .step-body { flex: 1; }
+
+    .step-label {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--espresso);
+      display: block;
+      margin-bottom: 0.1rem;
+      transition: color 0.3s ease;
+    }
+
+    .step-text {
+      font-size: 0.78rem;
+      color: var(--muted);
+      line-height: 1.5;
+      transition: color 0.3s ease;
+    }
+
+    /* Code snippet inside panel */
+    .code-snippet {
+      background: var(--espresso);
+      border-radius: 7px;
+      padding: 1rem 1.1rem;
+      margin-top: 1rem;
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      line-height: 1.7;
+      color: rgba(255,255,255,0.85);
+      overflow-x: auto;
+    }
+
+    .code-snippet .c-amber  { color: var(--amber-light); }
+    .code-snippet .c-green  { color: #86EFAC; }
+    .code-snippet .c-blue   { color: #93C5FD; }
+    .code-snippet .c-muted  { color: rgba(255,255,255,0.4); }
+
+    /*
+       REQUEST SIMULATOR
+    */
+    .simulator-strip {
+      margin-top: 2rem;
+      background: var(--espresso);
+      border-radius: 10px;
+      padding: 1.4rem 1.6rem;
+      animation: fadeUp 0.6s ease-out 0.3s both;
+    }
+
+    .sim-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.8rem;
+      margin-bottom: 1.2rem;
+    }
+
+    .sim-header-left .sim-eyebrow {
+      font-family: var(--mono);
+      font-size: 0.66rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--amber);
+      margin-bottom: 0.2rem;
+    }
+
+    .sim-header-left h3 {
+      font-family: var(--serif);
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--white);
+    }
+
+    .btn-simulate {
+      background: var(--amber);
+      color: var(--white);
+      border: none;
+      border-radius: 6px;
+      padding: 0.6rem 1.4rem;
+      font-family: var(--sans);
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      white-space: nowrap;
+    }
+
+    .btn-simulate:hover {
+      background: var(--amber-light);
+      transform: scale(1.03) translateY(-2px);
+      box-shadow: 0 6px 18px rgba(166,124,82,0.4);
+    }
+
+    .btn-simulate:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    /* Pipeline track */
+    .pipeline-track {
+      display: flex;
+      align-items: center;
+      gap: 0;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      padding-bottom: 0.3rem;
+    }
+
+    .pipe-node {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.35rem;
+      min-width: 100px;
+      text-align: center;
+      flex-shrink: 0;
+    }
+
+    .pipe-icon-wrap {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.08);
+      border: 2px solid rgba(255,255,255,0.15);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.3rem;
+      transition: all 0.4s ease;
+      position: relative;
+    }
+
+    .pipe-icon-wrap.lit {
+      background: var(--amber);
+      border-color: var(--amber-light);
+      box-shadow: 0 0 18px rgba(166,124,82,0.6);
+    }
+
+    .pipe-label {
+      font-family: var(--mono);
+      font-size: 0.62rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: rgba(255,255,255,0.45);
+      transition: color 0.4s ease;
+    }
+
+    .pipe-label.lit { color: var(--amber-light); }
+
+    .pipe-connector {
+      flex: 1;
+      height: 2px;
+      background: rgba(255,255,255,0.1);
+      min-width: 30px;
+      flex-shrink: 0;
+      position: relative;
+      overflow: hidden;
+      transition: background 0.3s ease;
+    }
+
+    .pipe-connector.active-conn {
+      background: rgba(255,255,255,0.15);
+    }
+
+    .pipe-connector .conn-fill {
+      position: absolute;
+      top: 0; left: 0;
+      height: 100%;
+      width: 0%;
+      background: var(--amber);
+      transition: width 0.5s ease;
+    }
+
+    .sim-status {
+      margin-top: 1rem;
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      color: rgba(255,255,255,0.5);
+      min-height: 1.3em;
+      transition: color 0.3s ease;
+    }
+
+    .sim-status.active { color: var(--amber-light); }
+
+    /* 
+       FOOTER
+     */
+    footer.page-footer {
+      background: var(--espresso);
+      color: rgba(255,255,255,0.4);
+      text-align: center;
+      padding: 1.3rem;
+      font-family: var(--mono);
+      font-size: 0.68rem;
+      letter-spacing: 0.06em;
+      margin-top: 3rem;
+    }
+
+    footer.page-footer span { color: var(--amber-light); }
+
+  </style>
+</head>
+<body>
+
+  <!-- 
+       PAGE HEADER
+  -->
+  <header class="page-header">
+    <p class="header-eyebrow">CET138 · Section 1 · Full Stack Development</p>
+    <h1>Architecture Layer Explorer</h1>
+    <p>Trace a live coffee order through every tier of a full-stack web application.</p>
+    </a>
+  </header>
+
+  <main class="page-wrap">
+
+    <!-- Scenario context strip -->
+    <div class="scenario-strip">
+      <div class="scenario-icon">☕</div>
+      <div class="scenario-text">
+        <p class="label">Scenario in use throughout this explorer</p>
+        <p>
+          A customer visits <strong style="color:var(--amber-light);">hearthstoneroastery.co.uk</strong>,
+          selects a 250g bag of Kenya Nyeri, and clicks <em>"Place Order"</em>.
+          Select each stack layer below to see exactly what happens at that tier.
+        </p>
+      </div>
+    </div>
+
+    <!-- Flow diagram nodes -->
+    <div class="flow-diagram" id="flowDiagram" role="navigation" aria-label="Stack layer selector">
+
+      <div class="flow-node" id="node-frontend" data-layer="frontend"
+           role="button" tabindex="0" aria-pressed="false">
+        <span class="node-ping"></span>
+        <span class="node-icon">🖥️</span>
+        <span class="node-name">Layer 1</span>
+        <span class="node-label">Front-End</span>
+      </div>
+
+      <div class="flow-arrow" id="arrow-1">
+        <div class="arrow-line" id="aline-1"></div>
+        <span class="arrow-tip">▶</span>
+        <span class="arrow-label">HTTP Request</span>
+      </div>
+
+      <div class="flow-node" id="node-backend" data-layer="backend"
+           role="button" tabindex="0" aria-pressed="false">
+        <span class="node-ping"></span>
+        <span class="node-icon">⚙️</span>
+        <span class="node-name">Layer 2</span>
+        <span class="node-label">Back-End</span>
+      </div>
+
+      <div class="flow-arrow" id="arrow-2">
+        <div class="arrow-line" id="aline-2"></div>
+        <span class="arrow-tip">▶</span>
+        <span class="arrow-label">SQL Query</span>
+      </div>
+
+      <div class="flow-node" id="node-database" data-layer="database"
+           role="button" tabindex="0" aria-pressed="false">
+        <span class="node-ping"></span>
+        <span class="node-icon">🗄️</span>
+        <span class="node-name">Layer 3</span>
+        <span class="node-label">Database</span>
+      </div>
+
+    </div><!-- /.flow-diagram -->
+
+    <!-- Tab strip -->
+    <div class="tab-strip" role="tablist" aria-label="Stack layer tabs">
+      <button class="tab-btn active" role="tab" aria-selected="true"
+              aria-controls="panel-frontend" data-target="frontend" id="tab-frontend">
+        <span class="tab-num">01</span>
+        <span class="tab-icon">🖥️</span>
+        Client-Side (Front-End)
+      </button>
+      <button class="tab-btn" role="tab" aria-selected="false"
+              aria-controls="panel-backend" data-target="backend" id="tab-backend">
+        <span class="tab-num">02</span>
+        <span class="tab-icon">⚙️</span>
+        Server-Side (Back-End)
+      </button>
+      <button class="tab-btn" role="tab" aria-selected="false"
+              aria-controls="panel-database" data-target="database" id="tab-database">
+        <span class="tab-num">03</span>
+        <span class="tab-icon">🗄️</span>
+        Database Storage
+      </button>
+    </div>
+
+    <!-- Content panel -->
+    <div class="content-panel" id="contentPanel">
+
+      <!-- ── FRONT-END PANEL ── -->
+      <div class="panel-inner active" id="panel-frontend" role="tabpanel"
+           aria-labelledby="tab-frontend">
+
+        <div class="panel-header">
+          <span class="panel-header-icon">🖥️</span>
+          <div>
+            <p class="panel-eyebrow">Layer 1 · Client-Side</p>
+            <h2 class="panel-title">Front-End Presentation Layer</h2>
+            <p class="panel-subtitle">Runs inside the user's browser — no server required for rendering</p>
+          </div>
+        </div>
+
+        <div class="panel-cols">
+          <div class="desc-column">
+            <h3>What happens at this layer?</h3>
+            <p>
+              When the customer lands on the product page, the browser has already downloaded the
+              HTML, CSS, and JavaScript files from the server. From this point forward, the
+              front-end operates entirely client-side. The product catalogue is rendered from a
+              previous API response stored in memory.
+            </p>
+            <p>
+              When the customer clicks <em>"Add to Basket"</em>, a JavaScript event listener
+              intercepts the click, updates the basket state in memory, and rewrites the basket
+              icon count in the DOM — instantly, without any network request. When they proceed
+              to checkout and click <em>"Place Order"</em>, JavaScript collects the form data,
+              validates it, and dispatches a <code style="font-family:var(--mono);font-size:0.82em;background:var(--code-bg);padding:0.1em 0.35em;border-radius:3px;">POST</code> request via
+              <code style="font-family:var(--mono);font-size:0.82em;background:var(--code-bg);padding:0.1em 0.35em;border-radius:3px;">fetch()</code> to the back-end API.
+            </p>
+            <div class="tech-tags">
+              <span class="tech-tag highlight">HTML5</span>
+              <span class="tech-tag highlight">CSS3</span>
+              <span class="tech-tag highlight">JavaScript ES6+</span>
+              <span class="tech-tag">Bootstrap 5</span>
+              <span class="tech-tag">fetch() API</span>
+              <span class="tech-tag">DOM Manipulation</span>
+              <span class="tech-tag">Event Listeners</span>
+            </div>
+            <div class="code-snippet">
+<span class="c-muted">// Front-end: collect & dispatch order</span>
+<span class="c-amber">orderBtn</span>.addEventListener(<span class="c-green">'click'</span>, <span class="c-blue">async</span> () => {
+  <span class="c-amber">const</span> payload = {
+    product: <span class="c-green">'kenya-nyeri-250g'</span>,
+    qty: <span class="c-green">1</span>, userId: <span class="c-amber">session</span>.id
+  };
+  <span class="c-amber">const</span> res = <span class="c-blue">await</span> fetch(<span class="c-green">'/api/orders'</span>, {
+    method: <span class="c-green">'POST'</span>,
+    body: JSON.stringify(payload)
+  });
+  <span class="c-amber">const</span> data = <span class="c-blue">await</span> res.json();
+  showConfirmation(data.orderId);
+});
+            </div>
+          </div>
+
+          <div class="flow-column">
+            <h3>Data Flow Route at this layer</h3>
+            <div class="flow-steps">
+              <div class="flow-step highlighted">
+                <div class="step-num">1</div>
+                <div class="step-body">
+                  <span class="step-label">Browser renders page</span>
+                  <span class="step-text">HTML parsed, CSS applied, JS executed — product page visible</span>
+                </div>
+              </div>
+              <div class="flow-step highlighted">
+                <div class="step-num">2</div>
+                <div class="step-body">
+                  <span class="step-label">User interaction captured</span>
+                  <span class="step-text">Click event fires on "Place Order" button via addEventListener</span>
+                </div>
+              </div>
+              <div class="flow-step highlighted">
+                <div class="step-num">3</div>
+                <div class="step-body">
+                  <span class="step-label">Client-side validation</span>
+                  <span class="step-text">JS checks form fields before any network request is sent</span>
+                </div>
+              </div>
+              <div class="flow-step highlighted">
+                <div class="step-num">4</div>
+                <div class="step-body">
+                  <span class="step-label">fetch() POST dispatched</span>
+                  <span class="step-text">JSON payload sent to /api/orders — request leaves the browser</span>
+                </div>
+              </div>
+              <div class="flow-step">
+                <div class="step-num">5</div>
+                <div class="step-body">
+                  <span class="step-label">Back-End processes request</span>
+                  <span class="step-text">→ See Layer 2</span>
+                </div>
+              </div>
+              <div class="flow-step">
+                <div class="step-num">6</div>
+                <div class="step-body">
+                  <span class="step-label">Database persists data</span>
+                  <span class="step-text">→ See Layer 3</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── BACK-END PANEL ── -->
+      <div class="panel-inner" id="panel-backend" role="tabpanel"
+           aria-labelledby="tab-backend">
+
+        <div class="panel-header">
+          <span class="panel-header-icon">⚙️</span>
+          <div>
+            <p class="panel-eyebrow">Layer 2 · Server-Side</p>
+            <h2 class="panel-title">Back-End Business Logic Layer</h2>
+            <p class="panel-subtitle">Runs on a remote server — processes every request before touching the database</p>
+          </div>
+        </div>
+
+        <div class="panel-cols">
+          <div class="desc-column">
+            <h3>What happens at this layer?</h3>
+            <p>
+              The server receives the <code style="font-family:var(--mono);font-size:0.82em;background:var(--code-bg);padding:0.1em 0.35em;border-radius:3px;">POST /api/orders</code> request. The
+              first action is authentication: the session token in the request header is verified.
+              If it is invalid or expired, the server returns a
+              <code style="font-family:var(--mono);font-size:0.82em;background:var(--code-bg);padding:0.1em 0.35em;border-radius:3px;">401 Unauthorized</code> response immediately — no
+              database query is executed.
+            </p>
+            <p>
+              If authentication passes, the back-end validates the payload server-side — product
+              ID exists, quantity is valid, stock is available — then constructs and executes
+              a SQL query to write the new order record. It returns a
+              <code style="font-family:var(--mono);font-size:0.82em;background:var(--code-bg);padding:0.1em 0.35em;border-radius:3px;">201 Created</code> JSON response with the new
+              order ID.
+            </p>
+            <div class="tech-tags">
+              <span class="tech-tag highlight">Node.js</span>
+              <span class="tech-tag highlight">Express.js</span>
+              <span class="tech-tag">REST API</span>
+              <span class="tech-tag">JWT Auth</span>
+              <span class="tech-tag">Middleware</span>
+              <span class="tech-tag">Server Validation</span>
+              <span class="tech-tag">HTTP Status Codes</span>
+            </div>
+            <div class="code-snippet">
+<span class="c-muted">// Back-end route handler (Express.js)</span>
+app.post(<span class="c-green">'/api/orders'</span>, authenticate, <span class="c-blue">async</span> (req, res) => {
+  <span class="c-amber">const</span> { product, qty, userId } = req.body;
+
+  <span class="c-muted">// Server-side validation</span>
+  <span class="c-blue">if</span> (!product || qty < <span class="c-green">1</span>)
+    <span class="c-blue">return</span> res.status(<span class="c-green">400</span>).json({ error: <span class="c-green">'Invalid order'</span> });
+
+  <span class="c-muted">// Write to database</span>
+  <span class="c-amber">const</span> order = <span class="c-blue">await</span> db.orders.create({ product, qty, userId });
+  res.status(<span class="c-green">201</span>).json({ orderId: order.id });
+});
+            </div>
+          </div>
+
+          <div class="flow-column">
+            <h3>Data Flow Route at this layer</h3>
+            <div class="flow-steps">
+              <div class="flow-step">
+                <div class="step-num">1</div>
+                <div class="step-body">
+                  <span class="step-label">Front-End dispatches request</span>
+                  <span class="step-text">→ See Layer 1</span>
+                </div>
+              </div>
+              <div class="flow-step highlighted">
+                <div class="step-num">2</div>
+                <div class="step-body">
+                  <span class="step-label">Route matched by Express</span>
+                  <span class="step-text">POST /api/orders hits the registered handler function</span>
+                </div>
+              </div>
+              <div class="flow-step highlighted">
+                <div class="step-num">3</div>
+                <div class="step-body">
+                  <span class="step-label">Authentication middleware</span>
+                  <span class="step-text">JWT token verified — request proceeds or is rejected with 401</span>
+                </div>
+              </div>
+              <div class="flow-step highlighted">
+                <div class="step-num">4</div>
+                <div class="step-body">
+                  <span class="step-label">Business logic executed</span>
+                  <span class="step-text">Stock checked, payload validated, order object constructed</span>
+                </div>
+              </div>
+              <div class="flow-step highlighted">
+                <div class="step-num">5</div>
+                <div class="step-body">
+                  <span class="step-label">Database query dispatched</span>
+                  <span class="step-text">SQL INSERT sent to database — waits for confirmation</span>
+                </div>
+              </div>
+              <div class="flow-step">
+                <div class="step-num">6</div>
+                <div class="step-body">
+                  <span class="step-label">Database persists data</span>
+                  <span class="step-text">→ See Layer 3</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── DATABASE PANEL ── -->
+      <div class="panel-inner" id="panel-database" role="tabpanel"
+           aria-labelledby="tab-database">
+
+        <div class="panel-header">
+          <span class="panel-header-icon">🗄️</span>
+          <div>
+            <p class="panel-eyebrow">Layer 3 · Data Persistence</p>
+            <h2 class="panel-title">Database Storage Layer</h2>
+            <p class="panel-subtitle">Persists all application state — survives server restarts and user sessions</p>
+          </div>
+        </div>
+
+        <div class="panel-cols">
+          <div class="desc-column">
+            <h3>What happens at this layer?</h3>
+            <p>
+              The database receives a parameterised SQL
+              <code style="font-family:var(--mono);font-size:0.82em;background:var(--code-bg);padding:0.1em 0.35em;border-radius:3px;">INSERT</code> query from the back-end. It
+              writes the new order record into the <code style="font-family:var(--mono);font-size:0.82em;background:var(--code-bg);padding:0.1em 0.35em;border-radius:3px;">orders</code> table,
+              simultaneously decrements the
+              <code style="font-family:var(--mono);font-size:0.82em;background:var(--code-bg);padding:0.1em 0.35em;border-radius:3px;">inventory</code> table's stock count for
+              Kenya Nyeri, and wraps both operations in a transaction so that a failure in either
+              step rolls back both.
+            </p>
+            <p>
+              The generated <code style="font-family:var(--mono);font-size:0.82em;background:var(--code-bg);padding:0.1em 0.35em;border-radius:3px;">order_id</code> primary key is returned
+              to the back-end as a query result. The back-end passes it to the front-end in the
+              JSON response. The front-end uses it to display the confirmation screen.
+            </p>
+            <div class="tech-tags">
+              <span class="tech-tag highlight">PostgreSQL</span>
+              <span class="tech-tag highlight">SQL INSERT</span>
+              <span class="tech-tag">Transactions</span>
+              <span class="tech-tag">Foreign Keys</span>
+              <span class="tech-tag">Primary Keys</span>
+              <span class="tech-tag">Schema Design</span>
+              <span class="tech-tag">ACID Compliance</span>
+            </div>
+            <div class="code-snippet">
+<span class="c-muted">-- Database: transaction across two tables</span>
+<span class="c-blue">BEGIN</span>;
+
+<span class="c-blue">INSERT INTO</span> orders (user_id, product_id, qty, status)
+<span class="c-blue">VALUES</span> (<span class="c-green">$1</span>, <span class="c-green">$2</span>, <span class="c-green">$3</span>, <span class="c-amber">'confirmed'</span>)
+<span class="c-blue">RETURNING</span> order_id;
+
+<span class="c-blue">UPDATE</span> inventory
+<span class="c-blue">SET</span> stock = stock - <span class="c-green">$3</span>
+<span class="c-blue">WHERE</span> product_id = <span class="c-green">$2</span>;
+
+<span class="c-blue">COMMIT</span>;
+<span class="c-muted">-- Both succeed or both roll back</span>
+            </div>
+          </div>
+
+          <div class="flow-column">
+            <h3>Data Flow Route at this layer</h3>
+            <div class="flow-steps">
+              <div class="flow-step">
+                <div class="step-num">1</div>
+                <div class="step-body">
+                  <span class="step-label">Front-End dispatches request</span>
+                  <span class="step-text">→ See Layer 1</span>
+                </div>
+              </div>
+              <div class="flow-step">
+                <div class="step-num">2</div>
+                <div class="step-body">
+                  <span class="step-label">Back-End validates & routes</span>
+                  <span class="step-text">→ See Layer 2</span>
+                </div>
+              </div>
+              <div class="flow-step highlighted">
+                <div class="step-num">3</div>
+                <div class="step-body">
+                  <span class="step-label">SQL query received</span>
+                  <span class="step-text">Parameterised INSERT arrives from the back-end ORM</span>
+                </div>
+              </div>
+              <div class="flow-step highlighted">
+                <div class="step-num">4</div>
+                <div class="step-body">
+                  <span class="step-label">Transaction executed</span>
+                  <span class="step-text">orders and inventory tables updated atomically</span>
+                </div>
+              </div>
+              <div class="flow-step highlighted">
+                <div class="step-num">5</div>
+                <div class="step-body">
+                  <span class="step-label">order_id returned</span>
+                  <span class="step-text">Primary key passed back up the stack to the back-end</span>
+                </div>
+              </div>
+              <div class="flow-step highlighted">
+                <div class="step-num">6</div>
+                <div class="step-body">
+                  <span class="step-label">Response travels back</span>
+                  <span class="step-text">JSON { orderId } reaches front-end — confirmation displayed</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /.content-panel -->
+
+    <!-- Request Simulator -->
+    <div class="simulator-strip">
+      <div class="sim-header">
+        <div class="sim-header-left">
+          <p class="sim-eyebrow">Interactive Demo</p>
+          <h3>Simulate a Full Request-Response Cycle</h3>
+        </div>
+        <button class="btn-simulate" id="simBtn">▶ Run Simulation</button>
+      </div>
+
+      <div class="pipeline-track">
+
+        <div class="pipe-node">
+          <div class="pipe-icon-wrap" id="pipe-user">👤</div>
+          <span class="pipe-label" id="plabel-user">User</span>
+        </div>
+
+        <div class="pipe-connector"><div class="conn-fill" id="conn-1"></div></div>
+
+        <div class="pipe-node">
+          <div class="pipe-icon-wrap" id="pipe-browser">🖥️</div>
+          <span class="pipe-label" id="plabel-browser">Browser</span>
+        </div>
+
+        <div class="pipe-connector"><div class="conn-fill" id="conn-2"></div></div>
+
+        <div class="pipe-node">
+          <div class="pipe-icon-wrap" id="pipe-server">⚙️</div>
+          <span class="pipe-label" id="plabel-server">Server</span>
+        </div>
+
+        <div class="pipe-connector"><div class="conn-fill" id="conn-3"></div></div>
+
+        <div class="pipe-node">
+          <div class="pipe-icon-wrap" id="pipe-db">🗄️</div>
+          <span class="pipe-label" id="plabel-db">Database</span>
+        </div>
+
+        <div class="pipe-connector"><div class="conn-fill" id="conn-4"></div></div>
+
+        <div class="pipe-node">
+          <div class="pipe-icon-wrap" id="pipe-response">✅</div>
+          <span class="pipe-label" id="plabel-response">Response</span>
+        </div>
+
+      </div>
+
+      <p class="sim-status" id="simStatus">Press "Run Simulation" to trace a coffee order through the full stack.</p>
+    </div>
+
+  </main>
+
+  <footer class="page-footer">
+    Hearthstone Roastery · Architecture Explorer &nbsp;|&nbsp;
+    CET138 ePortfolio · <span>Section 1 · Full Stack Development</span>
+  </footer>
+
+  <!--JAVASCRIPt -->
+  <script>
+
+    /* DOM NODE SELECTION */
+    const tabBtns     = document.querySelectorAll('.tab-btn');
+    const panelInners = document.querySelectorAll('.panel-inner');
+    const flowNodes   = document.querySelectorAll('.flow-node');
+    const simBtn      = document.getElementById('simBtn');
+    const simStatus   = document.getElementById('simStatus');
+
+    // Pipeline icon/label nodes
+    const pipeIds = ['user','browser','server','db','response'];
+    const connIds = ['conn-1','conn-2','conn-3','conn-4'];
+
+    /* 
+       LAYER DATA MAP
+       Maps layer keys to flow-node IDs
+       and tab button IDs for synchronised
+       state management
+   */
+    const LAYER_MAP = {
+      frontend: {
+        nodeId:   'node-frontend',
+        tabId:    'tab-frontend',
+        panelId:  'panel-frontend',
+        arrows:   []
+      },
+      backend: {
+        nodeId:   'node-backend',
+        tabId:    'tab-backend',
+        panelId:  'panel-backend',
+        arrows:   ['arrow-1','aline-1']
+      },
+      database: {
+        nodeId:   'node-database',
+        tabId:    'tab-database',
+        panelId:  'panel-database',
+        arrows:   ['arrow-1','aline-1','arrow-2','aline-2']
+      }
+    };
+
+    /* 
+       FUNCTION: activateLayer
+       Central state controller.
+       Receives a layer key ('frontend',
+       'backend', 'database') and updates:
+       1. Tab button active states
+       2. Panel visibility
+       3. Flow node active states
+       4. Arrow active states
+    */
+    function activateLayer(layerKey) {
+
+      // 1. Update tab buttons
+      tabBtns.forEach(btn => {
+        const isTarget = btn.dataset.target === layerKey;
+        btn.classList.toggle('active', isTarget);
+        btn.setAttribute('aria-selected', isTarget ? 'true' : 'false');
+      });
+
+      // 2. Update content panels
+      panelInners.forEach(panel => {
+        const isTarget = panel.id === `panel-${layerKey}`;
+        panel.classList.toggle('active', isTarget);
+      });
+
+      // 3. Update flow diagram nodes
+      flowNodes.forEach(node => {
+        const isTarget = node.dataset.layer === layerKey;
+        node.classList.toggle('active', isTarget);
+        node.setAttribute('aria-pressed', isTarget ? 'true' : 'false');
+      });
+
+      // 4. Update arrows — light up arrows leading to the active node
+      const arrowsToLight = LAYER_MAP[layerKey].arrows;
+
+      // Reset all arrows first
+      document.querySelectorAll('.flow-arrow').forEach(a =>
+        a.classList.remove('active-arrow')
+      );
+      document.querySelectorAll('.arrow-line').forEach(l =>
+        l.classList.remove('active-flow')
+      );
+
+      // Light up the relevant arrows
+      arrowsToLight.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) {
+          if (el.classList.contains('flow-arrow')) {
+            el.classList.add('active-arrow');
+          } else if (el.classList.contains('arrow-line')) {
+            el.classList.add('active-flow');
+          }
+        }
+      });
+    }
+
+    /* 
+       EVENT LISTENERS: Tab Buttons
+       Each tab click calls activateLayer
+       with its data-target attribute value
+    */
+    tabBtns.forEach(btn => {
+      btn.addEventListener('click', function() {
+        activateLayer(this.dataset.target);
+      });
+
+      // Keyboard accessibility: Enter and Space
+      btn.addEventListener('keydown', function(e) {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          activateLayer(this.dataset.target);
+        }
+      });
+    });
+
+    /* 
+       EVENT LISTENERS: Flow Diagram Nodes
+       Clicking a node in the visual
+       diagram also switches the active tab
+       and panel — same activateLayer call
+    */
+    flowNodes.forEach(node => {
+      node.addEventListener('click', function() {
+        activateLayer(this.dataset.layer);
+      });
+
+      node.addEventListener('keydown', function(e) {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          activateLayer(this.dataset.layer);
+        }
+      });
+    });
+
+    /*
+       SIMULATION ENGINE
+       Animates the request-response cycle
+       through the pipeline track using
+       setTimeout chains and classList
+       toggling on each pipeline node
+   */
+    const SIM_STEPS = [
+      { pipe: 'pipe-user',     label: 'plabel-user',     conn: null,     status: '👤 Customer clicks "Place Order" on the product page…' },
+      { pipe: 'pipe-browser',  label: 'plabel-browser',  conn: 'conn-1', status: '🖥️  Front-End: JavaScript validates form and dispatches POST /api/orders…' },
+      { pipe: 'pipe-server',   label: 'plabel-server',   conn: 'conn-2', status: '⚙️  Back-End: Express authenticates session, validates payload, queries database…' },
+      { pipe: 'pipe-db',       label: 'plabel-db',       conn: 'conn-3', status: '🗄️  Database: Transaction executes — order written, inventory decremented…' },
+      { pipe: 'pipe-response', label: 'plabel-response', conn: 'conn-4', status: '✅ Response: { orderId: "ORD-2614" } returned — confirmation rendered in browser.' }
+    ];
+
+    function resetSimulation() {
+      pipeIds.forEach(id => {
+        document.getElementById(`pipe-${id}`).classList.remove('lit');
+        document.getElementById(`plabel-${id}`).classList.remove('lit');
+      });
+      connIds.forEach(id => {
+        const fill = document.getElementById(id);
+        if (fill) fill.style.width = '0%';
+      });
+      simStatus.textContent = 'Press "Run Simulation" to trace a coffee order through the full stack.';
+      simStatus.classList.remove('active');
+    }
+
+    function runSimulation() {
+      // Disable button during animation
+      simBtn.disabled = true;
+      resetSimulation();
+
+      let delay = 0;
+      const STEP_MS  = 900;   // time between each node lighting up
+      const CONN_MS  = 600;   // time for connector fill animation
+
+      SIM_STEPS.forEach((step, index) => {
+
+        // Fill the preceding connector
+        if (step.conn) {
+          setTimeout(() => {
+            const fill = document.getElementById(step.conn);
+            if (fill) fill.style.width = '100%';
+          }, delay);
+          delay += CONN_MS;
+        }
+
+        // Light up the pipe node
+        setTimeout(() => {
+          // Light current node
+          document.getElementById(step.pipe).classList.add('lit');
+          document.getElementById(step.label).classList.add('lit');
+
+          // Update status message using textContent (safe — no user input)
+          simStatus.textContent = step.status;
+          simStatus.classList.add('active');
+
+          // On last step, re-enable the button
+          if (index === SIM_STEPS.length - 1) {
+            setTimeout(() => {
+              simBtn.disabled = false;
+              simBtn.textContent = '↺ Run Again';
+            }, 600);
+          }
+        }, delay);
+
+        delay += STEP_MS;
+      });
+    }
+
+    simBtn.addEventListener('click', function() {
+      this.textContent = '▶ Running…';
+      runSimulation();
+    });
+
+    /*
+       INITIALISE
+       Set front-end as the default active
+       layer on page load
+   */
+    activateLayer('frontend');
+
+  </script>
+
+</body>
+</html>

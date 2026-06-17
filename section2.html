@@ -1,0 +1,886 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Hearthstone Roastery — Origin Tasting Log</title>
+  <style>
+
+    /* ── Reset & Root ── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --white:       #FFFFFF;
+      --bg-off:      #FDFAF7;
+      --espresso:    #2C1A11;
+      --amber:       #A67C52;
+      --amber-light: #C49A72;
+      --amber-pale:  #F5EDE3;
+      --border:      #E2D5C8;
+      --muted:       #7A6658;
+      --code-bg:     #F5F0EB;
+      --serif:       'Georgia', 'Times New Roman', serif;
+      --sans:        'Segoe UI', system-ui, sans-serif;
+      --mono:        'Courier New', monospace;
+    }
+
+    html { font-size: 16px; scroll-behavior: smooth; }
+
+    body {
+      background: var(--white);
+      color: var(--espresso);
+      font-family: var(--sans);
+      line-height: 1.75;
+    }
+
+    /* ── Keyframe Animations ── */
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes slideDown {
+      from { opacity: 0; transform: translateY(-12px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes pulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(166, 124, 82, 0.4); }
+      50%       { box-shadow: 0 0 0 8px rgba(166, 124, 82, 0); }
+    }
+
+    /* ── Page Layout ── */
+    .page-wrap {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 3rem 1.8rem 6rem;
+      animation: fadeIn 0.65s ease-out both;
+    }
+
+    /* ── Site Header ── */
+    header.site-header {
+      text-align: center;
+      padding: 2.5rem 1rem 2rem;
+      border-bottom: 2px solid var(--border);
+      margin-bottom: 2.8rem;
+      animation: slideDown 0.6s ease-out both;
+    }
+
+    .roastery-badge {
+      display: inline-block;
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--amber);
+      border: 1px solid var(--amber);
+      border-radius: 20px;
+      padding: 0.25em 0.9em;
+      margin-bottom: 1rem;
+    }
+
+    header.site-header h1 {
+      font-family: var(--serif);
+      font-size: clamp(1.9rem, 5vw, 2.8rem);
+      font-weight: 700;
+      color: var(--espresso);
+      margin-bottom: 0.4rem;
+      letter-spacing: -0.01em;
+    }
+
+    header.site-header p {
+      font-size: 0.97rem;
+      color: var(--muted);
+      max-width: 480px;
+      margin: 0 auto;
+    }
+
+    /* ── Navigation ── */
+    nav.primary-nav {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      margin-bottom: 3rem;
+      animation: fadeIn 0.6s ease-out 0.15s both;
+    }
+
+    nav.primary-nav a {
+      font-size: 0.82rem;
+      font-family: var(--mono);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      text-decoration: none;
+      padding: 0.35em 0.9em;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      transition: all 0.3s ease;
+    }
+
+    nav.primary-nav a:hover {
+      color: var(--white);
+      background: var(--amber);
+      border-color: var(--amber);
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(166, 124, 82, 0.3);
+    }
+
+    /* ── Section Headings ── */
+    .section-label {
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      letter-spacing: 0.13em;
+      text-transform: uppercase;
+      color: var(--amber);
+      margin-bottom: 0.4rem;
+    }
+
+    h2.section-title {
+      font-family: var(--serif);
+      font-size: 1.55rem;
+      font-weight: 700;
+      color: var(--espresso);
+      margin-bottom: 0.6rem;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.6rem;
+    }
+
+    .section-intro {
+      font-size: 0.93rem;
+      color: var(--muted);
+      margin-bottom: 1.6rem;
+      max-width: 620px;
+    }
+
+    /* ── Content Sections ── */
+    section.content-section {
+      margin-bottom: 4rem;
+      animation: fadeIn 0.65s ease-out both;
+    }
+
+    section.content-section:nth-of-type(2) { animation-delay: 0.1s; }
+    section.content-section:nth-of-type(3) { animation-delay: 0.2s; }
+
+    /* 
+       TASTING LOG TABLE
+  */
+    .table-wrap {
+      overflow-x: auto;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+
+    table.tasting-log {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+
+    table.tasting-log caption {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--muted);
+      padding: 0.7rem 1rem;
+      text-align: left;
+      background: var(--bg-off);
+      border-bottom: 1px solid var(--border);
+    }
+
+    table.tasting-log thead {
+      background: var(--espresso);
+      color: var(--white);
+    }
+
+    table.tasting-log thead th {
+      padding: 0.75rem 1rem;
+      font-family: var(--mono);
+      font-size: 0.73rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      font-weight: 500;
+      text-align: left;
+      white-space: nowrap;
+    }
+
+    table.tasting-log tbody tr {
+      border-bottom: 1px solid var(--border);
+      transition: all 0.3s ease;
+      cursor: default;
+    }
+
+    table.tasting-log tbody tr:last-child { border-bottom: none; }
+
+    table.tasting-log tbody tr:hover {
+      background: var(--amber-pale);
+      transform: scale(1.005);
+      box-shadow: 0 2px 12px rgba(166, 124, 82, 0.12);
+    }
+
+    table.tasting-log tbody td {
+      padding: 0.75rem 1rem;
+      color: var(--espresso);
+      vertical-align: middle;
+    }
+
+    .roast-badge {
+      display: inline-block;
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      padding: 0.18em 0.65em;
+      border-radius: 20px;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+    }
+
+    .roast-light  { background: #FEF3C7; color: #92400E; }
+    .roast-medium { background: #FDE8D0; color: #7C3A1A; }
+    .roast-dark   { background: #2C1A11; color: #F5DEC8; }
+
+    .score-bar {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .score-track {
+      flex: 1;
+      height: 5px;
+      background: var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      min-width: 70px;
+    }
+
+    .score-fill {
+      height: 100%;
+      background: var(--amber);
+      border-radius: 10px;
+      transition: width 0.4s ease;
+    }
+
+    .score-num {
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    /* 
+       BLEND CREATOR FORM
+ */
+    form.blend-form {
+      display: flex;
+      flex-direction: column;
+      gap: 1.6rem;
+    }
+
+    fieldset {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1.3rem 1.4rem;
+      background: var(--bg-off);
+      transition: all 0.3s ease;
+    }
+
+    fieldset:hover {
+      border-color: var(--amber-light);
+      box-shadow: 0 4px 16px rgba(166, 124, 82, 0.1);
+    }
+
+    legend {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--amber);
+      padding: 0 0.6rem;
+      font-weight: 600;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1rem;
+      margin-top: 1rem;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+
+    .form-group label {
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--muted);
+      font-family: var(--mono);
+      letter-spacing: 0.04em;
+    }
+
+    .form-group input[type="text"],
+    .form-group input[type="email"],
+    .form-group input[type="number"],
+    .form-group select,
+    .form-group textarea {
+      padding: 0.55rem 0.8rem;
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      background: var(--white);
+      font-family: var(--sans);
+      font-size: 0.9rem;
+      color: var(--espresso);
+      outline: none;
+      transition: all 0.3s ease;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus {
+      border-color: var(--amber);
+      box-shadow: 0 0 0 3px rgba(166, 124, 82, 0.12);
+      transform: translateY(-1px);
+    }
+
+    .form-group input:hover,
+    .form-group select:hover {
+      border-color: var(--amber-light);
+    }
+
+    .form-group textarea {
+      resize: vertical;
+      min-height: 80px;
+    }
+
+    /* Checkboxes */
+    .checkbox-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+      gap: 0.5rem;
+      margin-top: 0.8rem;
+    }
+
+    .checkbox-item {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.45rem 0.7rem;
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      background: var(--white);
+    }
+
+    .checkbox-item:hover {
+      border-color: var(--amber);
+      background: var(--amber-pale);
+      transform: scale(1.02);
+      box-shadow: 0 2px 8px rgba(166, 124, 82, 0.12);
+    }
+
+    .checkbox-item input[type="checkbox"] {
+      accent-color: var(--amber);
+      width: 15px;
+      height: 15px;
+      cursor: pointer;
+    }
+
+    .checkbox-item span {
+      font-size: 0.85rem;
+      color: var(--espresso);
+    }
+
+    /* Range Sliders */
+    .slider-group {
+      margin-top: 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .slider-row {
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+    }
+
+    .slider-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .slider-header label {
+      font-size: 0.8rem;
+      font-family: var(--mono);
+      color: var(--muted);
+      letter-spacing: 0.04em;
+    }
+
+    .slider-header .slider-val {
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      color: var(--amber);
+      font-weight: 600;
+      min-width: 28px;
+      text-align: right;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 5px;
+      background: var(--border);
+      border-radius: 10px;
+      outline: none;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    input[type="range"]:hover { background: var(--amber-light); }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 17px;
+      height: 17px;
+      background: var(--amber);
+      border-radius: 50%;
+      cursor: pointer;
+      border: 2px solid var(--white);
+      box-shadow: 0 1px 6px rgba(166,124,82,0.35);
+      transition: all 0.3s ease;
+    }
+
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.25);
+      box-shadow: 0 2px 10px rgba(166,124,82,0.5);
+    }
+
+    /* Submit Button */
+    .submit-row {
+      display: flex;
+      justify-content: flex-end;
+      padding-top: 0.5rem;
+    }
+
+    button[type="submit"] {
+      background: var(--espresso);
+      color: var(--white);
+      border: none;
+      border-radius: 6px;
+      padding: 0.7rem 2rem;
+      font-family: var(--sans);
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      letter-spacing: 0.03em;
+      transition: all 0.3s ease;
+      animation: pulse 2.5s ease-in-out infinite;
+    }
+
+    button[type="submit"]:hover {
+      background: var(--amber);
+      transform: scale(1.04) translateY(-2px);
+      box-shadow: 0 8px 24px rgba(166, 124, 82, 0.35);
+      animation: none;
+    }
+
+    button[type="submit"]:active {
+      transform: scale(0.98);
+    }
+
+    /* Confirmation message */
+    #form-confirm {
+      display: none;
+      margin-top: 1rem;
+      padding: 0.9rem 1.1rem;
+      background: var(--amber-pale);
+      border: 1px solid var(--amber-light);
+      border-radius: 6px;
+      font-size: 0.9rem;
+      color: var(--espresso);
+      font-family: var(--mono);
+      animation: fadeIn 0.4s ease-out both;
+    }
+
+    /* ── Footer ── */
+    footer.site-footer {
+      margin-top: 4rem;
+      padding-top: 1.3rem;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      color: var(--muted);
+    }
+
+    /* ── Responsive ── */
+    @media (max-width: 560px) {
+      .form-row { grid-template-columns: 1fr; }
+      .checkbox-grid { grid-template-columns: 1fr 1fr; }
+      .submit-row { justify-content: stretch; }
+      button[type="submit"] { width: 100%; }
+    }
+
+  </style>
+</head>
+<body>
+<div class="page-wrap">
+
+  <!-- ── HEADER ── -->
+  <header class="site-header">
+    <span class="roastery-badge">CET138 · Section 2 · HTML</span>
+    <h1>Hearthstone Roastery</h1>
+    <p>A specialty coffee origin directory and custom blend creator — built on semantic HTML.</p>
+  </header>
+
+  <!-- ── NAV ── -->
+  <nav class="primary-nav" aria-label="Primary navigation">
+    <a href="#tasting-log">Tasting Log</a>
+    <a href="#blend-creator">Blend Creator</a>
+    <a href="#about">About</a>
+    <a href="#contact">Contact</a>
+  </nav>
+
+  <!-- ── MAIN CONTENT ── -->
+  <main>
+
+    <!-- SECTION 1: Tasting Log Table -->
+    <section class="content-section" id="tasting-log" aria-labelledby="log-heading">
+
+      <p class="section-label">Origin Catalogue</p>
+      <h2 class="section-title" id="log-heading">Single Origin Tasting Log</h2>
+      <p class="section-intro">
+        A curated record of our current single-origin offerings, catalogued by country, process,
+        altitude, roast level, and Q-grader score.
+      </p>
+
+      <div class="table-wrap" role="region" aria-labelledby="log-heading">
+        <table class="tasting-log">
+          <caption>Current seasonal offerings — updated Q3 2026</caption>
+          <thead>
+            <tr>
+              <th scope="col">Origin</th>
+              <th scope="col">Region</th>
+              <th scope="col">Process</th>
+              <th scope="col">Altitude (masl)</th>
+              <th scope="col">Roast</th>
+              <th scope="col">Tasting Notes</th>
+              <th scope="col">Q Score</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Ethiopia</strong></td>
+              <td>Yirgacheffe</td>
+              <td>Washed</td>
+              <td>1,800 – 2,200</td>
+              <td><span class="roast-badge roast-light">Light</span></td>
+              <td>Jasmine, bergamot, lemon curd</td>
+              <td>
+                <div class="score-bar">
+                  <div class="score-track"><div class="score-fill" style="width:90%"></div></div>
+                  <span class="score-num">90.2</span>
+                </div>
+              </td>
+            </tr>
+            <tr>
+              <td><strong>Colombia</strong></td>
+              <td>Huila</td>
+              <td>Honey</td>
+              <td>1,600 – 1,900</td>
+              <td><span class="roast-badge roast-medium">Medium</span></td>
+              <td>Brown sugar, red apple, hazelnut</td>
+              <td>
+                <div class="score-bar">
+                  <div class="score-track"><div class="score-fill" style="width:87%"></div></div>
+                  <span class="score-num">87.5</span>
+                </div>
+              </td>
+            </tr>
+            <tr>
+              <td><strong>Guatemala</strong></td>
+              <td>Antigua</td>
+              <td>Natural</td>
+              <td>1,500 – 1,700</td>
+              <td><span class="roast-badge roast-medium">Medium</span></td>
+              <td>Dark chocolate, dried cherry, walnut</td>
+              <td>
+                <div class="score-bar">
+                  <div class="score-track"><div class="score-fill" style="width:85%"></div></div>
+                  <span class="score-num">85.8</span>
+                </div>
+              </td>
+            </tr>
+            <tr>
+              <td><strong>Indonesia</strong></td>
+              <td>Sumatra</td>
+              <td>Wet-Hulled</td>
+              <td>1,100 – 1,600</td>
+              <td><span class="roast-badge roast-dark">Dark</span></td>
+              <td>Cedar, dark cocoa, black pepper</td>
+              <td>
+                <div class="score-bar">
+                  <div class="score-track"><div class="score-fill" style="width:83%"></div></div>
+                  <span class="score-num">83.0</span>
+                </div>
+              </td>
+            </tr>
+            <tr>
+              <td><strong>Kenya</strong></td>
+              <td>Nyeri</td>
+              <td>Double Washed</td>
+              <td>1,700 – 2,100</td>
+              <td><span class="roast-badge roast-light">Light</span></td>
+              <td>Blackcurrant, tomato, grapefruit</td>
+              <td>
+                <div class="score-bar">
+                  <div class="score-track"><div class="score-fill" style="width:91%"></div></div>
+                  <span class="score-num">91.4</span>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- SECTION 2: Blend Creator Form -->
+    <section class="content-section" id="blend-creator" aria-labelledby="form-heading">
+
+      <p class="section-label">Custom Order</p>
+      <h2 class="section-title" id="form-heading">Blend Creator</h2>
+      <p class="section-intro">
+        Design your house blend. Select your origins, dial in your roast profile, and describe
+        your ideal flavour target. We will do the rest.
+      </p>
+
+      <form class="blend-form" id="blendForm" novalidate>
+
+        <!-- Fieldset 1: Customer Details -->
+        <fieldset>
+          <legend>Customer Details</legend>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="cust-name">Full Name</label>
+              <input type="text" id="cust-name" name="cust-name"
+                     placeholder="e.g. Morgan Hayes" autocomplete="name" required/>
+            </div>
+            <div class="form-group">
+              <label for="cust-email">Email Address</label>
+              <input type="email" id="cust-email" name="cust-email"
+                     placeholder="you@example.com" autocomplete="email" required/>
+            </div>
+            <div class="form-group">
+              <label for="cust-qty">Bag Quantity (kg)</label>
+              <input type="number" id="cust-qty" name="cust-qty"
+                     min="0.25" max="20" step="0.25" placeholder="1.00"/>
+            </div>
+          </div>
+        </fieldset>
+
+        <!-- Fieldset 2: Origin Selection -->
+        <fieldset>
+          <legend>Origin Selection</legend>
+          <p style="font-size:0.82rem;color:var(--muted);margin-top:0.5rem;">
+            Select two or more origins to combine into your blend.
+          </p>
+          <div class="checkbox-grid">
+            <label class="checkbox-item">
+              <input type="checkbox" name="origin" value="ethiopia"/>
+              <span>🇪🇹 Ethiopia</span>
+            </label>
+            <label class="checkbox-item">
+              <input type="checkbox" name="origin" value="colombia"/>
+              <span>🇨🇴 Colombia</span>
+            </label>
+            <label class="checkbox-item">
+              <input type="checkbox" name="origin" value="guatemala"/>
+              <span>🇬🇹 Guatemala</span>
+            </label>
+            <label class="checkbox-item">
+              <input type="checkbox" name="origin" value="indonesia"/>
+              <span>🇮🇩 Indonesia</span>
+            </label>
+            <label class="checkbox-item">
+              <input type="checkbox" name="origin" value="kenya"/>
+              <span>🇰🇪 Kenya</span>
+            </label>
+            <label class="checkbox-item">
+              <input type="checkbox" name="origin" value="brazil"/>
+              <span>🇧🇷 Brazil</span>
+            </label>
+          </div>
+        </fieldset>
+
+        <!-- Fieldset 3: Roast & Process Profile -->
+        <fieldset>
+          <legend>Roast &amp; Process Profile</legend>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="roast-level">Target Roast Level</label>
+              <select id="roast-level" name="roast-level">
+                <optgroup label="Light Roasts">
+                  <option value="cinnamon">Cinnamon (very light)</option>
+                  <option value="city">City (light-medium)</option>
+                </optgroup>
+                <optgroup label="Medium Roasts">
+                  <option value="city-plus" selected>City+ (medium)</option>
+                  <option value="full-city">Full City (medium-dark)</option>
+                </optgroup>
+                <optgroup label="Dark Roasts">
+                  <option value="vienna">Vienna (dark)</option>
+                  <option value="french">French (very dark)</option>
+                </optgroup>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="brew-method">Intended Brew Method</label>
+              <select id="brew-method" name="brew-method">
+                <optgroup label="Pressure Brewing">
+                  <option value="espresso">Espresso</option>
+                  <option value="moka">Moka Pot</option>
+                </optgroup>
+                <optgroup label="Filter / Infusion">
+                  <option value="v60">V60 Pour-Over</option>
+                  <option value="aeropress">AeroPress</option>
+                  <option value="french-press">French Press</option>
+                </optgroup>
+                <optgroup label="Cold">
+                  <option value="cold-brew">Cold Brew</option>
+                </optgroup>
+              </select>
+            </div>
+          </div>
+        </fieldset>
+
+        <!-- Fieldset 4: Flavour Profiling Sliders -->
+        <fieldset>
+          <legend>Flavour Profile</legend>
+          <p style="font-size:0.82rem;color:var(--muted);margin-top:0.5rem;">
+            Drag each slider to set your ideal flavour intensity from 0 (none) to 10 (dominant).
+          </p>
+          <div class="slider-group">
+
+            <div class="slider-row">
+              <div class="slider-header">
+                <label for="s-acidity">Acidity / Brightness</label>
+                <span class="slider-val" id="v-acidity">5</span>
+              </div>
+              <input type="range" id="s-acidity" name="acidity"
+                     min="0" max="10" value="5" step="1"
+                     oninput="document.getElementById('v-acidity').textContent=this.value"/>
+            </div>
+
+            <div class="slider-row">
+              <div class="slider-header">
+                <label for="s-body">Body / Mouthfeel</label>
+                <span class="slider-val" id="v-body">5</span>
+              </div>
+              <input type="range" id="s-body" name="body"
+                     min="0" max="10" value="5" step="1"
+                     oninput="document.getElementById('v-body').textContent=this.value"/>
+            </div>
+
+            <div class="slider-row">
+              <div class="slider-header">
+                <label for="s-sweetness">Sweetness</label>
+                <span class="slider-val" id="v-sweetness">5</span>
+              </div>
+              <input type="range" id="s-sweetness" name="sweetness"
+                     min="0" max="10" value="5" step="1"
+                     oninput="document.getElementById('v-sweetness').textContent=this.value"/>
+            </div>
+
+            <div class="slider-row">
+              <div class="slider-header">
+                <label for="s-bitterness">Bitterness</label>
+                <span class="slider-val" id="v-bitterness">3</span>
+              </div>
+              <input type="range" id="s-bitterness" name="bitterness"
+                     min="0" max="10" value="3" step="1"
+                     oninput="document.getElementById('v-bitterness').textContent=this.value"/>
+            </div>
+
+            <div class="slider-row">
+              <div class="slider-header">
+                <label for="s-fruit">Fruit / Floral Notes</label>
+                <span class="slider-val" id="v-fruit">6</span>
+              </div>
+              <input type="range" id="s-fruit" name="fruit"
+                     min="0" max="10" value="6" step="1"
+                     oninput="document.getElementById('v-fruit').textContent=this.value"/>
+            </div>
+
+          </div>
+        </fieldset>
+
+        <!-- Fieldset 5: Blend Notes -->
+        <fieldset>
+          <legend>Blend Notes &amp; Special Requests</legend>
+          <div class="form-group" style="margin-top:0.7rem;">
+            <label for="blend-notes">Describe your ideal cup in your own words</label>
+            <textarea id="blend-notes" name="blend-notes"
+              placeholder="e.g. I want something that works as both an espresso and a filter — bright but with enough body for milk drinks...">
+            </textarea>
+          </div>
+        </fieldset>
+
+        <!-- Submit -->
+        <div class="submit-row">
+          <button type="submit" id="submitBtn">Submit Blend Order →</button>
+        </div>
+
+        <!-- Confirmation -->
+        <div id="form-confirm" role="alert">
+          ✓ &nbsp;Your blend order has been received. We will be in touch within 48 hours.
+        </div>
+
+      </form>
+    </section>
+
+    <!-- SECTION 3: About -->
+    <section class="content-section" id="about" aria-labelledby="about-heading">
+      <p class="section-label">Background</p>
+      <h2 class="section-title" id="about-heading">About Hearthstone</h2>
+      <p>
+        Hearthstone Roastery sources directly from producer groups across three continents,
+        focusing on traceability, fair pricing, and seasonal freshness. This directory is
+        updated quarterly as new harvests arrive.
+      </p>
+    </section>
+
+  </main>
+
+  <!-- ── FOOTER ── -->
+  <footer class="site-footer">
+    <span>Hearthstone Roastery · Origin Directory</span>
+    <span>CET138 ePortfolio · Section 2 · HTML</span>
+  </footer>
+
+</div>
+
+<script>
+  // Form submission handler
+  document.getElementById('blendForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    const confirm = document.getElementById('form-confirm');
+    confirm.style.display = 'block';
+    document.getElementById('submitBtn').textContent = '✓ Order Submitted';
+    document.getElementById('submitBtn').style.background = 'var(--amber)';
+    document.getElementById('submitBtn').style.animation = 'none';
+    window.scrollTo({ top: confirm.offsetTop - 20, behavior: 'smooth' });
+  });
+</script>
+
+</body>
+</html>
